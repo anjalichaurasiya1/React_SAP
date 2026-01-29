@@ -1,0 +1,174 @@
+.vendor-container {
+  padding: 20px;
+}
+
+.page-title {
+  font-size: 22px;
+  font-weight: 600;
+  margin-bottom: 15px;
+}
+
+.tab-header {
+  display: flex;
+  margin-bottom: 15px;
+}
+
+.tab {
+  padding: 10px 20px;
+  border: none;
+  background: #e9ecef;
+  cursor: pointer;
+  margin-right: 5px;
+  border-radius: 4px;
+}
+
+.tab.active {
+  background: #5e72e4;
+  color: white;
+}
+
+.card {
+  background: white;
+  padding: 20px;
+  border-radius: 6px;
+}
+
+.form-grid {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 12px;
+}
+
+.form-grid input,
+.form-grid textarea,
+.form-grid select {
+  padding: 8px;
+  border: 1px solid #ccc;
+  border-radius: 4px;
+}
+
+.btn-row {
+  margin-top: 15px;
+}
+
+.btn {
+  padding: 8px 14px;
+  border: none;
+  border-radius: 4px;
+  cursor: pointer;
+}
+
+.btn.primary {
+  background: #5e72e4;
+  color: white;
+}
+
+.btn.secondary {
+  background: #adb5bd;
+  color: black;
+  margin-left: 10px;
+}
+
+.vendor-table {
+  width: 100%;
+  border-collapse: collapse;
+  table-layout: fixed;
+}
+
+
+.vendor-table th,
+.vendor-table td {
+  padding: 10px;
+  border: 1px solid #ddd;
+  vertical-align: top;
+}
+
+.btn.small {
+  padding: 5px 10px;
+  font-size: 12px;
+}
+
+.btn.edit {
+  background: #11cdef;
+  color: white;
+}
+
+.btn.danger {
+  background: #f5365c;
+  color: white;
+}
+.search-row {
+  display: flex;
+  gap: 10px;
+  margin-bottom: 12px;
+}
+
+.search-input {
+  padding: 8px 10px;
+  border: 1px solid #cad1d7;
+  border-radius: 6px;
+  width: 220px;
+}
+.address-cell {
+  white-space: normal;
+  word-break: break-word;
+  line-height: 1.6;
+}
+.vendor-table th:last-child,
+.vendor-table td:last-child {
+  width: 120px;
+  text-align: center;
+}
+.vendor-table-wrapper {
+  width: 100%;
+  overflow-x: auto;
+  border-radius: 6px;
+}
+
+.vendor-table {
+  width: 100%;
+  border-collapse: collapse;
+  table-layout: auto;    /* allow auto sizing */
+  font-size: 13px;
+}
+
+.vendor-table th {
+  background: #f6f9fc;
+  font-weight: 600;
+  white-space: nowrap;
+  position: sticky;
+  top: 0;
+  z-index: 2;
+}
+
+.vendor-table td {
+  word-break: break-word;
+  white-space: normal;
+  line-height: 1.4;
+}
+.action-buttons {
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  gap: 8px;
+  flex-wrap: nowrap;
+}
+
+.btn.small {
+  min-width: 60px;              /* 👈 prevents text breaking */
+  height: 32px;
+  padding: 0 12px;
+  font-size: 13px;
+  white-space: nowrap;          /* 👈 keeps text in one line */
+  text-align: center;
+  border-radius: 4px;
+}
+
+.pagination {
+  margin-top: 15px;
+  text-align: center;
+}
+
+
+
+
