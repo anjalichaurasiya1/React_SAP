@@ -856,16 +856,17 @@ setJobs(jobsData);
     try {
       const formData = new FormData();
       
-    Object.keys(form).forEach(key => {
+   Object.keys(form).forEach(key => {
   let value = form[key];
 
-  if (value === "") {
-    value = null;
+  // 🔥 skip empty values completely
+  if (value === "" || value === null || value === undefined) {
+    return; // ❗ DO NOT append
   }
 
-  // convert numeric fields properly
+  // convert numeric fields
   if (["unitId", "hsnCode", "mergeWith", "shEduCess", "exciseDuty"].includes(key)) {
-    value = value ? Number(value) : null;
+    value = Number(value);
   }
 
   formData.append(key, value);
