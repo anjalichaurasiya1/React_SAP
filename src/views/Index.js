@@ -1,338 +1,306 @@
-/*!
+import React, { useEffect, useState } from "react";
+import { getEmployeeMonthlyAttendance } from "../utils/api";
+export default function EmployeeDashboard() {
 
-=========================================================
-* Argon Dashboard React - v1.2.4
-=========================================================
+  const [attendance, setAttendance] = useState([]);
+  const today = new Date();
 
-* Product Page: https://www.creative-tim.com/product/argon-dashboard-react
-* Copyright 2024 Creative Tim (https://www.creative-tim.com)
-* Licensed under MIT (https://github.com/creativetimofficial/argon-dashboard-react/blob/master/LICENSE.md)
+  const [month, setMonth] = useState(today.getMonth() + 1);
+  const [year, setYear] = useState(today.getFullYear());
 
-* Coded by Creative Tim
+  const [summary, setSummary] = useState({
+    present: 0,
+    absent: 0,
+    late: 0,
+    ot: 0
+  });
 
-=========================================================
+  useEffect(() => {
+    loadAttendance();
+  }, [month, year]);
 
-* The above copyright notice and this permission notice shall be included in all copies or substantial portions of the Software.
-
-*/
-import { useState } from "react";
-// node.js library that concatenates classes (strings)
-import classnames from "classnames";
-// javascipt plugin for creating charts
-import Chart from "chart.js";
-// react plugin used to create charts
-import { Line, Bar } from "react-chartjs-2";
-// reactstrap components
-import {
-  Button,
-  Card,
-  CardHeader,
-  CardBody,
-  NavItem,
-  NavLink,
-  Nav,
-  Progress,
-  Table,
-  Container,
-  Row,
-  Col,
-} from "reactstrap";
-
-// core components
-import {
-  chartOptions,
-  parseOptions,
-  chartExample1,
-  chartExample2,
-} from "variables/charts.js";
-
-import Header from "components/Headers/Header.js";
-
-const Index = (props) => {
-  const [activeNav, setActiveNav] = useState(1);
-  const [chartExample1Data, setChartExample1Data] = useState("data1");
-
-  if (window.Chart) {
-    parseOptions(Chart, chartOptions());
-  }
-
-  const toggleNavs = (e, index) => {
-    e.preventDefault();
-    setActiveNav(index);
-    setChartExample1Data("data" + index);
+  const formatDate = (d) => {
+    if (!d) return "-";
+    const date = new Date(d);
+    if (isNaN(date)) return "-";
+    return date.toLocaleDateString();
   };
-  return (
-    <>
-      <Header />
-      {/* Page content */}
-      <Container className="mt--7" fluid>
-        <Row>
-          <Col className="mb-5 mb-xl-0" xl="8">
-            <Card className="bg-gradient-default shadow">
-              <CardHeader className="bg-transparent">
-                <Row className="align-items-center">
-                  <div className="col">
-                    <h6 className="text-uppercase text-light ls-1 mb-1">
-                      Overview
-                    </h6>
-                    <h2 className="text-white mb-0">Sales value</h2>
-                  </div>
-                  <div className="col">
-                    <Nav className="justify-content-end" pills>
-                      <NavItem>
-                        <NavLink
-                          className={classnames("py-2 px-3", {
-                            active: activeNav === 1,
-                          })}
-                          href="#pablo"
-                          onClick={(e) => toggleNavs(e, 1)}
-                        >
-                          <span className="d-none d-md-block">Month</span>
-                          <span className="d-md-none">M</span>
-                        </NavLink>
-                      </NavItem>
-                      <NavItem>
-                        <NavLink
-                          className={classnames("py-2 px-3", {
-                            active: activeNav === 2,
-                          })}
-                          data-toggle="tab"
-                          href="#pablo"
-                          onClick={(e) => toggleNavs(e, 2)}
-                        >
-                          <span className="d-none d-md-block">Week</span>
-                          <span className="d-md-none">W</span>
-                        </NavLink>
-                      </NavItem>
-                    </Nav>
-                  </div>
-                </Row>
-              </CardHeader>
-              <CardBody>
-                {/* Chart */}
-                <div className="chart">
-                  <Line
-                    data={chartExample1[chartExample1Data]}
-                    options={chartExample1.options}
-                    getDatasetAtEvent={(e) => console.log(e)}
-                  />
-                </div>
-              </CardBody>
-            </Card>
-          </Col>
-          <Col xl="4">
-            <Card className="shadow">
-              <CardHeader className="bg-transparent">
-                <Row className="align-items-center">
-                  <div className="col">
-                    <h6 className="text-uppercase text-muted ls-1 mb-1">
-                      Performance
-                    </h6>
-                    <h2 className="mb-0">Total orders</h2>
-                  </div>
-                </Row>
-              </CardHeader>
-              <CardBody>
-                {/* Chart */}
-                <div className="chart">
-                  <Bar
-                    data={chartExample2.data}
-                    options={chartExample2.options}
-                  />
-                </div>
-              </CardBody>
-            </Card>
-          </Col>
-        </Row>
-        <Row className="mt-5">
-          <Col className="mb-5 mb-xl-0" xl="8">
-            <Card className="shadow">
-              <CardHeader className="border-0">
-                <Row className="align-items-center">
-                  <div className="col">
-                    <h3 className="mb-0">Page visits</h3>
-                  </div>
-                  <div className="col text-right">
-                    <Button
-                      color="primary"
-                      href="#pablo"
-                      onClick={(e) => e.preventDefault()}
-                      size="sm"
-                    >
-                      See all
-                    </Button>
-                  </div>
-                </Row>
-              </CardHeader>
-              <Table className="align-items-center table-flush" responsive>
-                <thead className="thead-light">
-                  <tr>
-                    <th scope="col">Page name</th>
-                    <th scope="col">Visitors</th>
-                    <th scope="col">Unique users</th>
-                    <th scope="col">Bounce rate</th>
-                  </tr>
-                </thead>
-                <tbody>
-                  <tr>
-                    <th scope="row">/argon/</th>
-                    <td>4,569</td>
-                    <td>340</td>
-                    <td>
-                      <i className="fas fa-arrow-up text-success mr-3" /> 46,53%
-                    </td>
-                  </tr>
-                  <tr>
-                    <th scope="row">/argon/index.html</th>
-                    <td>3,985</td>
-                    <td>319</td>
-                    <td>
-                      <i className="fas fa-arrow-down text-warning mr-3" />{" "}
-                      46,53%
-                    </td>
-                  </tr>
-                  <tr>
-                    <th scope="row">/argon/charts.html</th>
-                    <td>3,513</td>
-                    <td>294</td>
-                    <td>
-                      <i className="fas fa-arrow-down text-warning mr-3" />{" "}
-                      36,49%
-                    </td>
-                  </tr>
-                  <tr>
-                    <th scope="row">/argon/tables.html</th>
-                    <td>2,050</td>
-                    <td>147</td>
-                    <td>
-                      <i className="fas fa-arrow-up text-success mr-3" /> 50,87%
-                    </td>
-                  </tr>
-                  <tr>
-                    <th scope="row">/argon/profile.html</th>
-                    <td>1,795</td>
-                    <td>190</td>
-                    <td>
-                      <i className="fas fa-arrow-down text-danger mr-3" />{" "}
-                      46,53%
-                    </td>
-                  </tr>
-                </tbody>
-              </Table>
-            </Card>
-          </Col>
-          <Col xl="4">
-            <Card className="shadow">
-              <CardHeader className="border-0">
-                <Row className="align-items-center">
-                  <div className="col">
-                    <h3 className="mb-0">Social traffic</h3>
-                  </div>
-                  <div className="col text-right">
-                    <Button
-                      color="primary"
-                      href="#pablo"
-                      onClick={(e) => e.preventDefault()}
-                      size="sm"
-                    >
-                      See all
-                    </Button>
-                  </div>
-                </Row>
-              </CardHeader>
-              <Table className="align-items-center table-flush" responsive>
-                <thead className="thead-light">
-                  <tr>
-                    <th scope="col">Referral</th>
-                    <th scope="col">Visitors</th>
-                    <th scope="col" />
-                  </tr>
-                </thead>
-                <tbody>
-                  <tr>
-                    <th scope="row">Facebook</th>
-                    <td>1,480</td>
-                    <td>
-                      <div className="d-flex align-items-center">
-                        <span className="mr-2">60%</span>
-                        <div>
-                          <Progress
-                            max="100"
-                            value="60"
-                            barClassName="bg-gradient-danger"
-                          />
-                        </div>
-                      </div>
-                    </td>
-                  </tr>
-                  <tr>
-                    <th scope="row">Facebook</th>
-                    <td>5,480</td>
-                    <td>
-                      <div className="d-flex align-items-center">
-                        <span className="mr-2">70%</span>
-                        <div>
-                          <Progress
-                            max="100"
-                            value="70"
-                            barClassName="bg-gradient-success"
-                          />
-                        </div>
-                      </div>
-                    </td>
-                  </tr>
-                  <tr>
-                    <th scope="row">Google</th>
-                    <td>4,807</td>
-                    <td>
-                      <div className="d-flex align-items-center">
-                        <span className="mr-2">80%</span>
-                        <div>
-                          <Progress max="100" value="80" />
-                        </div>
-                      </div>
-                    </td>
-                  </tr>
-                  <tr>
-                    <th scope="row">Instagram</th>
-                    <td>3,678</td>
-                    <td>
-                      <div className="d-flex align-items-center">
-                        <span className="mr-2">75%</span>
-                        <div>
-                          <Progress
-                            max="100"
-                            value="75"
-                            barClassName="bg-gradient-info"
-                          />
-                        </div>
-                      </div>
-                    </td>
-                  </tr>
-                  <tr>
-                    <th scope="row">twitter</th>
-                    <td>2,645</td>
-                    <td>
-                      <div className="d-flex align-items-center">
-                        <span className="mr-2">30%</span>
-                        <div>
-                          <Progress
-                            max="100"
-                            value="30"
-                            barClassName="bg-gradient-warning"
-                          />
-                        </div>
-                      </div>
-                    </td>
-                  </tr>
-                </tbody>
-              </Table>
-            </Card>
-          </Col>
-        </Row>
-      </Container>
-    </>
-  );
+
+ const loadAttendance = async () => {
+  try {
+
+    const empId = localStorage.getItem("userId");
+
+    const { data } = await getEmployeeMonthlyAttendance(empId, month, year);
+
+    const list = data?.attendance || [];
+
+    // 🔹 Calculate summary
+    const present = list.filter(a => a.status === "Present").length;
+    const absent = list.filter(a => a.status === "Absent").length;
+    const ot = list.reduce((t,a)=> t + (a.otHours || 0),0);
+
+    setSummary({
+      present,
+      absent,
+      late: 0,
+      ot
+    });
+
+    // 🔹 Map table data
+    const mapped = list.map(a => ({
+      date: a.attendanceDate,
+      status: a.status,
+      late_hours: 0,
+      ot_hours: a.otHours ?? 0
+    }));
+
+    setAttendance(mapped);
+
+  } catch (error) {
+    console.error("Dashboard Error:", error);
+  }
+};
+  const styles = {
+
+    container:{
+      padding:"30px",
+      background:"#f4f6f9",
+      minHeight:"100vh"
+    },
+
+    title:{
+      fontSize:"26px",
+      fontWeight:"bold",
+      marginBottom:"20px",
+      color:"#333"
+    },
+
+    grid:{
+      display:"grid",
+      gridTemplateColumns:"repeat(auto-fit,minmax(200px,1fr))",
+      gap:"20px",
+      marginBottom:"25px"
+    },
+
+    card:{
+      padding:"20px",
+      borderRadius:"12px",
+      color:"#fff",
+      textAlign:"center",
+      fontWeight:"bold",
+      boxShadow:"0 4px 12px rgba(0,0,0,0.15)",
+      transition:"0.3s"
+    },
+
+    filterBox:{
+      display:"flex",
+      gap:"10px",
+      marginBottom:"20px"
+    },
+
+    select:{
+      padding:"10px",
+      borderRadius:"8px",
+      border:"1px solid #ccc",
+      background:"#fff",
+      fontSize:"14px"
+    },
+
+    table:{
+      width:"100%",
+      borderCollapse:"collapse",
+      background:"#fff",
+      borderRadius:"12px",
+      overflow:"hidden",
+      boxShadow:"0 4px 12px rgba(0,0,0,0.15)"
+    },
+
+    th:{
+      padding:"14px",
+      background:"#f1f3f5",
+      textAlign:"left",
+      fontWeight:"bold"
+    },
+
+    td:{
+      padding:"12px",
+      borderBottom:"1px solid #eee"
+    },
+
+    statusBadge:{
+      padding:"6px 14px",
+      borderRadius:"20px",
+      color:"#fff",
+      fontSize:"12px",
+      fontWeight:"bold"
+    },
+
+    lateBadge:{
+      padding:"6px 12px",
+      borderRadius:"6px",
+      background:"#ff9800",
+      color:"#fff",
+      fontSize:"12px"
+    },
+
+    otBadge:{
+      padding:"6px 12px",
+      borderRadius:"6px",
+      background:"#2196f3",
+      color:"#fff",
+      fontSize:"12px"
+    },
+
+    noData:{
+      textAlign:"center",
+      padding:"20px",
+      color:"#888"
+    }
+
+  };
+
+  const getStatusColor = (status) => {
+
+  if(status === "Present") return "#4caf50";
+  if(status === "Sunday") return "#9e9e9e";
+  if(status === "Holiday") return "#673ab7";
+
+  return "#f44336";
+
 };
 
-export default Index;
+  return (
+
+    <div style={styles.container}>
+
+      <div style={styles.title}>
+        Welcome {localStorage.getItem("username")}
+      </div>
+
+      {/* SUMMARY CARDS */}
+
+      <div style={styles.grid}>
+
+        <div style={{...styles.card,background:"#4caf50"}}>
+          Present Days
+          <h2>{summary.present}</h2>
+        </div>
+
+        <div style={{...styles.card,background:"#f44336"}}>
+          Absent Days
+          <h2>{summary.absent}</h2>
+        </div>
+
+        <div style={{...styles.card,background:"#ff9800"}}>
+          Late Hours
+          <h2>{summary.late}</h2>
+        </div>
+
+        <div style={{...styles.card,background:"#2196f3"}}>
+          OT Hours
+          <h2>{summary.ot}</h2>
+        </div>
+
+      </div>
+
+      {/* FILTER */}
+
+      <div style={styles.filterBox}>
+
+        <select
+          value={month}
+          onChange={e=>setMonth(Number(e.target.value))}
+          style={styles.select}
+        >
+          {[...Array(12)].map((_,i)=>(
+            <option key={i+1} value={i+1}>
+              {new Date(0,i).toLocaleString("default",{month:"long"})}
+            </option>
+          ))}
+        </select>
+
+        <select
+          value={year}
+          onChange={e=>setYear(Number(e.target.value))}
+          style={styles.select}
+        >
+          {Array.from({length:6},(_,i)=>{
+            const y=new Date().getFullYear()-5+i;
+            return(
+              <option key={y} value={y}>{y}</option>
+            )
+          })}
+        </select>
+
+      </div>
+
+      {/* TABLE */}
+
+      <h3 style={{marginBottom:"10px"}}>Recent Attendance</h3>
+
+      <table style={styles.table}>
+
+        <thead>
+          <tr>
+            <th style={styles.th}>Date</th>
+            <th style={styles.th}>Status</th>
+            <th style={styles.th}>Late</th>
+            <th style={styles.th}>OT</th>
+          </tr>
+        </thead>
+
+        <tbody>
+
+          {attendance.length===0 ?(
+
+            <tr>
+              <td colSpan="4" style={styles.noData}>
+                No Attendance Found
+              </td>
+            </tr>
+
+          ):(
+            attendance.map((a,i)=>(
+
+              <tr key={i}>
+
+                <td style={styles.td}>
+                  {formatDate(a.date)}
+                </td>
+
+                <td style={styles.td}>
+                  <span
+                    style={{
+                      ...styles.statusBadge,
+                      background:getStatusColor(a.status)
+                    }}
+                  >
+                   {a.status || "Absent"}
+                  </span>
+                </td>
+
+                <td style={styles.td}>
+                  <span style={styles.lateBadge}>
+                    {a.late_hours}h
+                  </span>
+                </td>
+
+                <td style={styles.td}>
+                  <span style={styles.otBadge}>
+                    {a.ot_hours}h
+                  </span>
+                </td>
+
+              </tr>
+
+            ))
+          )}
+
+        </tbody>
+
+      </table>
+
+    </div>
+  );
+}

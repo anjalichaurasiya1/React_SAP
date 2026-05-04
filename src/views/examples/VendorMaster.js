@@ -183,14 +183,27 @@ const [searchGST, setSearchGST] = useState("");
 
   /* ---------------- DELETE ---------------- */
   const deleteVendor = async (id) => {
-    if (!window.confirm("Delete this vendor?")) return;
+  if (!window.confirm("Delete this vendor?")) return;
 
-    await fetch(`http://localhost:5009/api/Vendor/delete/${id}`, {
-      method: "DELETE"
-    });
+  try {
+    const res = await fetch(
+      `http://localhost:5009/api/Vendor/delete/${id}`,
+      { method: "DELETE" }
+    );
 
-    loadVendors();
-  };
+    const text = await res.text();
+
+    if (res.ok) {
+      alert(text || "Vendor deleted successfully");
+      loadVendors();
+    } else {
+      alert(text || "Delete failed");
+    }
+  } catch (err) {
+    console.error(err);
+    alert("Server error while deleting");
+  }
+};
 
   const toggleModal = () => {
   setShowModal(!showModal);
@@ -245,61 +258,89 @@ const currentData = vendors.slice(startIndex, startIndex + pageSize);
       {activeTab === "form" && (
         <div className="card">
           <div className="form-grid">
+            <div className="floating-field">
             <input
-              placeholder="Vendor Name"
+              placeholder=" "
               name="vendorName"
               value={form.vendorName}
               onChange={handleChange}
-            />
-            <input
-              placeholder="Telephone"
-              name="telephone"
-              value={form.telephone}
-              onChange={handleChange}
-            />
-            <textarea
-              placeholder="Address"
-              name="address"
-              value={form.address}
-              onChange={handleChange}
-            />
-            <input
-              placeholder="GST No"
-              name="gstNo"
-              value={form.gstNo}
-              onChange={handleChange}
-            />
-            <input
-              placeholder="PAN No"
-              name="panNo"
-              value={form.panNo}
-              onChange={handleChange}
-            />
-            <input
-              placeholder="Email"
-              name="email"
-              value={form.email}
-              onChange={handleChange}
-            />
-            <input
-              placeholder="Bank Name"
-              name="bankName"
-              value={form.bankName}
-              onChange={handleChange}
-            />
-            <input
-              placeholder="Account No"
-              name="accountNo"
-              value={form.accountNo}
-              onChange={handleChange}
-            />
-            <input
-              placeholder="IFSC Code"
-              name="ifscCode"
-              value={form.ifscCode}
-              onChange={handleChange}
-            />
-            <input type="file" onChange={(e) => setFile(e.target.files[0])} />
+            /><label>Vendor Name</label></div>
+            <div className="floating-field">
+              <input
+                placeholder=" "
+                name="telephone"
+                value={form.telephone}
+                onChange={handleChange}
+              />
+              <label>Telephone</label>
+            </div>
+            <div className="floating-field">
+              <textarea
+                placeholder=" "
+                name="address"
+                value={form.address}
+                onChange={handleChange}
+              />
+              <label>Address</label>
+            </div>
+            <div className="floating-field">
+              <input
+                placeholder=" "
+                name="gstNo"
+                value={form.gstNo}
+                onChange={handleChange}
+              />
+              <label>GST No</label>
+            </div>
+            <div className="floating-field">
+              <input
+                placeholder=" "
+                name="panNo"
+                value={form.panNo}
+                onChange={handleChange}
+              />
+              <label>PAN No</label>
+            </div>
+            <div className="floating-field">
+              <input
+                placeholder=" "
+                name="email"
+                value={form.email}
+                onChange={handleChange}
+              />
+              <label>Email</label>
+            </div>
+            <div className="floating-field">
+              <input
+                placeholder=" "
+                name="bankName"
+                value={form.bankName}
+                onChange={handleChange}
+              />
+              <label>Bank Name</label>
+            </div>
+            <div className="floating-field">
+              <input
+                placeholder=" "
+                name="accountNo"
+                value={form.accountNo}
+                onChange={handleChange}
+              />
+              <label>Account No</label>
+            </div>
+            <div className="floating-field">
+              <input
+                placeholder=" "
+                name="ifscCode"
+                value={form.ifscCode}
+                onChange={handleChange}
+              />
+              <label>IFSC Code</label>
+            </div>
+            <div className="floating-field">
+              <input type="file" onChange={(e) => setFile(e.target.files[0])} />
+              <label>Upload Document</label>
+            </div>
 
             <select
               name="gstPeriod"

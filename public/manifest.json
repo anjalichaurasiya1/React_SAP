@@ -1,15 +1,16 @@
 {
-  "short_name": "Argon Dashboard React",
-  "name": "Argon Dashboard React by Creative Tim",
+  "short_name": "SAP",
+  "name": "SAP PRINT SOLUTION PVT LTD",
   "icons": [
     {
-      "src": "favicon.ico",
+     "src": "SAP_Logo-01.jpg",
       "sizes": "64x64 32x32 24x24 16x16",
-      "type": "image/x-icon"
+      "type": "image/jpeg"
     }
   ],
   "start_url": "./index.html",
   "display": "standalone",
-  "theme_color": "#000000",
+  "theme_color": "#304CB8",
   "background_color": "#ffffff"
+  
 }

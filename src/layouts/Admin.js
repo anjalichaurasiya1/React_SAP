@@ -16,15 +16,15 @@
 
 */
 import React from "react";
-import { useLocation, Route, Routes, Navigate } from "react-router-dom";
+import { Route, Switch, Redirect, useLocation } from "react-router-dom";
 // reactstrap components
 import { Container } from "reactstrap";
 // core components
-import AdminNavbar from "components/Navbars/AdminNavbar.js";
-import AdminFooter from "components/Footers/AdminFooter.js";
-import Sidebar from "components/Sidebar/Sidebar.js";
+import AdminNavbar from "../components/Navbars/AdminNavbar.js";
+//import AdminFooter from "components/Footers/AdminFooter.js";
+import Sidebar from "../components/Sidebar/Sidebar.js";
 
-import routes from "routes.js";
+import routes from "../routes.js";
 
 const Admin = (props) => {
   const mainContent = React.useRef(null);
@@ -40,7 +40,12 @@ const Admin = (props) => {
     return routes.map((prop, key) => {
       if (prop.layout === "/admin") {
         return (
-          <Route path={prop.path} element={prop.component} key={key} exact />
+        <Route
+  path={prop.layout + prop.path}
+  component={prop.component}
+  key={key}
+  exact
+/>
         );
       } else {
         return null;
@@ -76,12 +81,12 @@ const Admin = (props) => {
           {...props}
           brandText={getBrandText(props?.location?.pathname)}
         />
-        <Routes>
-          {getRoutes(routes)}
-          <Route path="*" element={<Navigate to="/auth/login" replace />} />
-        </Routes>
+       <Switch>
+  {getRoutes(routes)}
+  <Redirect from="/admin" to="/admin/index" />
+</Switch>
         <Container fluid>
-          <AdminFooter />
+         
         </Container>
       </div>
     </>

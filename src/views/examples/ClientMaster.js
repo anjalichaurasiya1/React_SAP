@@ -9,6 +9,7 @@ import {
   Button
 } from "reactstrap";
 
+
 export default function ClientMaster() {
   const [activeTab, setActiveTab] = useState("form");
   const [clientList, setClientList] = useState([]);
@@ -34,23 +35,23 @@ export default function ClientMaster() {
     clientEmail: "",
     clientGSTNo: ""
     });
-  const [form, setForm] = useState({
-    id: 0,
-    clientName: "",
-    address: "",
-    city: "",
-    state: "",
-    pin: "",
-    gstNo: "",
-    telephone: "",
-    emailId: "",
-    contactName: "",
-    contactDesignation: "",
-    contactTelephone: "",
-    contactMobile: "",
-    contactEmail: ""
-
-  });
+ const [form, setForm] = useState({
+  clientId: 0,
+  clientName: "",
+  address: "",
+  city: "",
+  state: "",
+  pin: "",
+  gstNo: "",
+  vatTinNo: "",
+  serviceTax: "",
+  panNo: "",
+  creditDays: "",
+  currency: "",
+  type: "",
+  telephone: "",
+  emailId: ""
+});
 
   /* ================= LOAD DATA ================= */
 const deleteClient = async (id) => {
@@ -69,7 +70,7 @@ const deleteClient = async (id) => {
     };
 
   const loadClients = async () => {
-    const res = await fetch("http://localhost:5009/api/ClientMaster/Get");
+    const res = await fetch("http://localhost:5009/api/ClientMaster/search-client");
     const data = await res.json();
 
     setClientList(data);
@@ -95,44 +96,75 @@ const deleteClient = async (id) => {
   };
 
   const clearForm = () => {
-    setForm({
-      id: 0,
-      clientName: "",
-      address: "",
-      city: "",
-      state: "",
-      pin: "",
-      gstNo: "",
-      telephone: "",
-      emailId: ""
-    });
-  };
-
+  setForm({
+    clientId: 0,
+    clientName: "",
+    address: "",
+    city: "",
+    state: "",
+    pin: "",
+    gstNo: "",
+    vatTinNo: "",
+    serviceTax: "",
+    panNo: "",
+    creditDays: "",
+    currency: "",
+    type: "",
+    telephone: "",
+    emailId: ""
+  });
+};
   /* ================= SAVE ================= */
 
-  const handleSave = async () => {
-    setIsSaving(true);
+ const handleSave = async () => {
+  setIsSaving(true);
 
-    const formData = new FormData();
-    Object.keys(form).forEach((k) => formData.append(k, form[k]));
+  const formData = new FormData();
 
-    const res = await fetch("http://localhost:5009/api/ClientMaster/save", {
-      method: "POST",
-      body: formData
-
-    });
-
-    if (res.ok) {
-      alert("Client saved successfully");
-      clearForm();
-      loadClients();
-      setActiveTab("grid");
-    } else {
-      alert("Error saving client");
-    }
-
-    setIsSaving(false);
+ Object.keys(form).forEach(k => {
+  const map = {
+    clientId: "ClientId",
+    clientName: "ClientName",
+    address: "Address",
+    city: "City",
+    state: "State",
+    pin: "Pin",
+    gstNo: "GSTNo",
+    vatTinNo: "VatTinNo",
+    serviceTax: "ServiceTax",
+    panNo: "PanNo",
+    creditDays: "CreditDays",
+    currency: "Currency",
+    type: "Type",
+    telephone: "Telephone",
+    emailId: "EmailId"
   };
+
+  formData.append(map[k], form[k] ?? "");
+});
+
+
+  if (file) {
+    formData.append("file", file);
+  }
+
+  const res = await fetch("http://localhost:5009/api/ClientMaster/save", {
+    method: "POST",
+    body: formData
+  });
+
+  if (res.ok) {
+    alert("Client saved successfully");
+    clearForm();
+    setFile(null);
+    loadClients();
+    setActiveTab("grid");
+  } else {
+    alert("Error saving client");
+  }
+
+  setIsSaving(false);
+};
 
 
   const handleSavevendorDetails = async () => {
@@ -168,34 +200,36 @@ const deleteClient = async (id) => {
   };
   /* ================= EDIT ================= */
 
-  const editClient = async (id) => {
-  const res = await fetch(`http://localhost:5009/api/ClientMaster/Get?id=${id}`);
-  const data = await res.json();
+const editClient = async (id) => {
+  const res = await fetch(
+    `http://localhost:5009/api/ClientMaster/search-client?clientId=${id}`
+  );
 
-  if (!data || data.length === 0) return;
+  const data = await res.json();
+  if (!data.length) return alert("Client not found");
 
   const c = data[0];
 
-  setForm({
-    id: c.id,
-    clientName: c.clientName,
-    contactName: c.contactName,
-    contactDesignation: c.department,
-    contactTelephone: c.telephone,
-    contactMobile: c.mobileNo,
-    contactEmail: c.emailId,
-    address: c.address,
-    city: c.city,
-    state: c.state,
-    pin: c.pin,
-    gstNo: c.gstNo,
-    telephone: c.telephone,
-    emailId: c.emailId
-  });
+ setForm({
+  clientId: c.clientId,
+  clientName: c.clientName ?? "",
+  address: c.address ?? "",
+  city: c.city ?? "",
+  state: c.state ?? "",
+  pin: c.pin ?? c.PinCode ?? "",
+  gstNo: c.gstNo ?? c.GstNO ?? "",
+  vatTinNo: c.vatTinNo ?? c.VatTinNo ?? "",
+  serviceTax: c.serviceTax ?? c.ServiceTax ?? "",
+  panNo: c.panNo ?? c.Panno ?? "",
+  creditDays: c.creditDays ?? c.CreditPeriod ?? "",
+  currency: c.currency ?? c.Currency ?? "",
+  type: c.type ?? c.Type ?? "",
+  telephone: c.telephone ?? "",
+  emailId: c.emailId ?? ""
+});
 
   setActiveTab("form");
 };
-
   /* ================= SEARCH (CLIENT SIDE) ================= */
 
   const searchForm = () => {
@@ -251,32 +285,37 @@ const deleteClient = async (id) => {
           <div className="form-grid">
            <input placeholder="Client Name" name="clientName" value={form.clientName} onChange={handleChange}/>
 
-              <input placeholder="Pin No" name="pinNo" value={form.pinNo} onChange={handleChange} />
+              <input placeholder="Pin No" name="pin" value={form.pin} onChange={handleChange} />
               <textarea placeholder="Address" name="address" value={form.address} onChange={handleChange} />
               <input placeholder="City" name="city" value={form.city} onChange={handleChange} />
               <input placeholder="State" name="state" value={form.state} onChange={handleChange} />
               <input placeholder="Vat Tin No" name="vatTinNo" value={form.vatTinNo} onChange={handleChange} />
               <input placeholder="Service Tax " name="serviceTax" value={form.serviceTax} onChange={handleChange} />
               
-              <input placeholder="Pan No" name="PanNo" value={form.PanNo} onChange={handleChange} />
-              <input placeholder="GST No" name="GSTNo" value={form.GSTNo} onChange={handleChange} />
+              <input placeholder="Pan No" name="panNo" value={form.panNo} onChange={handleChange} />
+              <input placeholder="GST No" name="gstNo" value={form.gstNo} onChange={handleChange} />
               <input placeholder="Credit Days" name="creditDays" value={form.creditDays} onChange={handleChange} />
               <input type="file" onChange={(e) => setFile(e.target.files[0])} />
 
-              <select name="Currency" value={form.Currency} onChange={handleChange}>
-                <option value="">Select Currency</option>
+              <select name="currency" value={form.currency} onChange={handleChange}>
+                 <option value="">Select Type</option>
+                <option value="EURO">EURO </option>
+                <option value="GBP">GBP</option>
+                <option value="Rs">Rs</option>
+                <option value="USD $">USD $</option>
                
               </select>
 
-              <select name="Type" value={form.type} onChange={handleChange}>
+              <select name="type" value={form.type} onChange={handleChange}>
                 <option value="">Select Type</option>
-                
+                <option value="DOMESTIC">DOMESTIC</option>
+                <option value="EXPORT">EXPORT</option>
               </select>
           </div>
 
           <div className="btn-row">
             <button className="btn primary" onClick={handleSave} disabled={isSaving}>
-              {form.id === 0 ? "Save" : "Update"}
+              {form.clientId === 0 ? "Save" : "Update"}
             </button>
             <button className="btn secondary" onClick={clearForm}>Clear</button>
             <button className="btn primary" onClick={toggleModal}>Add Contact</button>
@@ -305,7 +344,13 @@ const deleteClient = async (id) => {
   }
 />
 
-                <input placeholder=" State Name" name="clientState" value={form.clientState} onChange={handleChange} />
+                <input
+  placeholder="State Name"
+  value={vendorDetails.clientState}
+  onChange={(e) =>
+    setVendorDetails({ ...vendorDetails, clientState: e.target.value })
+  }
+/>
 
                <input placeholder="Designation/ Department" name="clientDesignation" value={form.clientDesignation} onChange={handleChange} />
                <input placeholder="Telephone No" name="clientTelephone" value={form.clientTelephone} onChange={handleChange} />
@@ -338,7 +383,7 @@ const deleteClient = async (id) => {
         <div className="card">
           <div className="search-row">
             <input placeholder="Search by Client Name" value={searchName} onChange={(e) => setSearchName(e.target.value)} />
-            <input placeholder="Search by GST" value={searchGST} onChange={(e) => setSearchGST(e.target.value)} />
+            {/* <input placeholder="Search by GST" value={searchGST} onChange={(e) => setSearchGST(e.target.value)} /> */}
             <button className="btn primary" onClick={searchForm}>Search</button>
             <button className="btn secondary" onClick={loadClients}>Clear</button>
           </div>
@@ -346,7 +391,7 @@ const deleteClient = async (id) => {
 
           <table className="vendor-table">
 
-           <colgroup>
+           {/* <colgroup>
   <col style={{ width: "140px" }} />
   <col style={{ width: "150px" }} />
   <col style={{ width: "260px" }} />
@@ -358,43 +403,33 @@ const deleteClient = async (id) => {
   <col style={{ width: "110px" }} />
   <col style={{ width: "200px" }} />
   <col style={{ width: "120px" }} />
-</colgroup>
+</colgroup> */}
 
             <thead>
   <tr>
     <th>Client</th>
-    <th>Contact Name</th>
+    
     <th>Address</th>
-    <th>City</th>
-    <th>Pin</th>
-    <th>State</th>
-    <th>Department / Designation</th>
-    <th>Telephone</th>
-    <th>Mobile No</th>
-    <th>Email Id</th>
+   
+    
+   
     <th>Action</th>
   </tr>
 </thead>
 
             <tbody>
   {currentData.map((c) => (
-    <tr key={c.id}>
+    <tr key={c.clientId}>
       <td>{c.clientName}</td>
-      <td>{c.contactName}</td>
+     
       <td className="address-cell">{c.address}</td>
-      <td>{c.city}</td>
-      <td>{c.pin}</td>
-      <td>{c.state}</td>
-      <td>{c.department}</td>
-      <td>{c.telephone}</td>
-      <td>{c.mobileNo}</td>
-      <td className="address-cell">{c.emailId}</td>
+     
       <td>
   <div className="action-buttons">
-    <button className="btn small edit" onClick={() => editClient(c.id)}>
+    <button className="btn small edit" onClick={() => editClient(c.clientId)}>
       Edit
     </button>
-    <button className="btn small danger" onClick={() => deleteClient(c.id)}>
+    <button className="btn small danger" onClick={() => deleteClient(c.clientId)}>
       Delete
     </button>
   </div>

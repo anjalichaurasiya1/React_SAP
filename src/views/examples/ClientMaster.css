@@ -155,11 +155,11 @@
 }
 
 .btn.small {
-  min-width: 60px;              /* 👈 prevents text breaking */
+  min-width: 60px;             
   height: 32px;
   padding: 0 12px;
   font-size: 13px;
-  white-space: nowrap;          /* 👈 keeps text in one line */
+  white-space: nowrap;          /*  keeps text in one line */
   text-align: center;
   border-radius: 4px;
 }
@@ -168,7 +168,52 @@
   margin-top: 15px;
   text-align: center;
 }
+.floating-field {
+  position: relative;
+  width: 100%;
+}
 
+.floating-field input,
+.floating-field textarea,
+.floating-field select {
+  width: 100%;
+  padding: 14px 10px;
+  border: 1px solid #ccc;
+  border-radius: 4px;
+  outline: none;
+  font-size: 14px;
+  background: white;
+}
+
+.floating-field label {
+  position: absolute;
+  left: 10px;
+  top: 50%;
+  transform: translateY(-50%);
+  background: white;
+  padding: 0 5px;
+  color: #888;
+  font-size: 14px;
+  pointer-events: none;
+  transition: all 0.2s ease;
+}
+
+/* When input is focused */
+.floating-field input:focus + label,
+.floating-field textarea:focus + label,
+.floating-field select:focus + label {
+  top: -8px;
+  font-size: 12px;
+  color: #5e72e4;
+}
+
+/* When input already has value */
+.floating-field input:not(:placeholder-shown) + label,
+.floating-field textarea:not(:placeholder-shown) + label {
+  top: -8px;
+  font-size: 12px;
+}
+  
 
 
 

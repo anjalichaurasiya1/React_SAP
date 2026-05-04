@@ -102,163 +102,255 @@ export default function BrokerCodeMaster() {
     };
 
     const [searchName, setSearchName] = React.useState("");
-    const searchForm = async () => {
-        try {
-            const res = await fetch(`http://localhost:5009/api/BrokerCodeMaster/Get?name=${encodeURIComponent(searchName)} && code=${encodeURIComponent(searchcode)} && city=${encodeURIComponent(searchcity)}  `);
-            const data = await res.json();
-            setList(data);
-        }
-        catch {
-            alert("Search failed");
-        }
-    };
+
     const [searchcode, setSearchCode] = React.useState("");
     const [searchcity, setSearchCity] = React.useState("");
+    const filteredBrokers = list.filter((b) => {
+      return (
+        (!searchName ||
+          b.name?.toLowerCase().includes(searchName.toLowerCase())) &&
+        (!searchcode ||
+          b.code?.toLowerCase().includes(searchcode.toLowerCase())) &&
+        (!searchcity ||
+          b.address?.toLowerCase().includes(searchcity.toLowerCase()))
+      );
+    });
     // Pagination states
     const [currentPage, setCurrentPage] = React.useState(1);
     const itemsPerPage = 10;
-   const totalPages = Math.ceil(list.length / itemsPerPage);
+    const totalPages = Math.ceil(filteredBrokers.length / itemsPerPage);
 
-const startIndex = (currentPage - 1) * itemsPerPage;
-const currentItems = list.slice(startIndex, startIndex + itemsPerPage);
+    const startIndex = (currentPage - 1) * itemsPerPage;
+    const currentItems = filteredBrokers.slice(
+      startIndex,
+      startIndex + itemsPerPage,
+    );
 
     // Get current page items
    
 
  return (
-    <div className="vendor-container">
+   <div className="vendor-container">
+     <h2 className="page-title"> Broker Code Master</h2>
 
-      <h2 className="page-title"> Broker Code Master</h2>
+     <div className="tab-header">
+       <button
+         className={activeTab === "form" ? "tab active" : "tab"}
+         onClick={() => setActiveTab("form")}
+       >
+         Add / Edit
+       </button>
 
-      <div className="tab-header">
-        <button
-          className={activeTab === "form" ? "tab active" : "tab"}
-          onClick={() => setActiveTab("form")}
-        >
-          Add / Edit
-        </button>
-
-        <button
-          className={activeTab === "grid" ? "tab active" : "tab"}
-          onClick={() => setActiveTab("grid")}
-        >
+       <button
+         className={activeTab === "grid" ? "tab active" : "tab"}
+         onClick={() => setActiveTab("grid")}
+       >
          Broker Code List
-        </button>
-      </div>
+       </button>
+     </div>
 
-      {/* ================= FORM ================= */}
+     {/* ================= FORM ================= */}
 
-      {activeTab === "form" && (
-        <div className="card">
-          <div className="form-grid">
-            <input placeholder="Name" name="name" value={form.name} onChange={handleChange} />
-            <input placeholder="Code" name="code" value={form.code} onChange={handleChange} />
-            <textarea placeholder="Clearing No" name="clearingNo" value={form.clearingNo} onChange={handleChange} />
-            <input placeholder="Telephone No" name="telephoneNo" value={form.telephoneNo} onChange={handleChange} />
-            <input placeholder="Fax" name="fax" value={form.fax} onChange={handleChange} />
-            <input placeholder="Status" name="status" value={form.status} onChange={handleChange} />
-             <textarea placeholder="Address" name="address" value={form.address} onChange={handleChange} />
-          </div>
+     {activeTab === "form" && (
+       <div className="card">
+         <div className="form-grid">
+          <div className="floating-field">
+           <input
+             placeholder=" "
+             name="name"
+             value={form.name}
+             onChange={handleChange}
+           />
+           <label>Name</label></div>
+           <div className="floating-field">
+             <input
+               placeholder=" "
+               name="code"
+               value={form.code}
+               onChange={handleChange}
+             />
+             <label>Code</label>
+           </div>
+           <div className="floating-field">
+             <textarea
+               placeholder=" "
+               name="clearingNo"
+               value={form.clearingNo}
+               onChange={handleChange}
+             />
+             <label>Clearing No</label>
+           </div>
+           <div className="floating-field">
+             <input
+               placeholder=" "
+               name="telephoneNo"
+               value={form.telephoneNo}
+               onChange={handleChange}
+             />
+             <label>Telephone No</label>
+           </div>
+           <div className="floating-field">
+             <input
+               placeholder=" "
+               name="fax"
+               value={form.fax}
+               onChange={handleChange}
+             />
+             <label>Fax</label>
+           </div>
+           <div className="floating-field">
+             <input
+               placeholder=" "
+               name="status"
+               value={form.status}
+               onChange={handleChange}
+             />
+             <label>Status</label>
+           </div>
+           <div className="floating-field">
+             <textarea
+               placeholder=" "
+               name="address"
+               value={form.address}
+               onChange={handleChange}
+             />
+             <label>Address</label>
+           </div>
+         </div>
 
-          <div className="btn-row">
-            <button className="btn primary" onClick={handleSave} disabled={isSaving}>
-              {form.id === 0 ? "Save" : "Update"}
-            </button>
+         <div className="btn-row">
+           <button
+             className="btn primary"
+             onClick={handleSave}
+             disabled={isSaving}
+           >
+             {form.id === 0 ? "Save" : "Update"}
+           </button>
 
-            <button className="btn secondary" onClick={clearForm}>
-              Clear
-            </button>
-          </div>
-        </div>
-      )}
+           <button className="btn secondary" onClick={clearForm}>
+             Clear
+           </button>
+         </div>
+       </div>
+     )}
 
+     {/* ================= GRID ================= */}
 
-      {/* ================= GRID ================= */}
+     {activeTab === "grid" && (
+       <div className="card">
+         <div className="search-row">
+           <div className="floating-field">
+             <input
+               type="text"
+               placeholder=" "
+               value={searchName}
+               onChange={(e) => setSearchName(e.target.value)}
+               className="search-input"
+             />
+             <label>Search by Broker Code Name</label>
+           </div>
+           <div className="floating-field">
+             <input
+               type="text"
+               placeholder=" "
+               value={searchcode}
+               onChange={(e) => setSearchCode(e.target.value)}
+               className="search-input"
+             />
+             <label>Search by Broker Code</label>
+           </div>
+           <div className="floating-field">
+             <input
+               type="text"
+               placeholder=" "
+               value={searchcity}
+               onChange={(e) => setSearchCity(e.target.value)}
+               className="search-input"
+             />
+             <label>Search by City</label>
+           </div>
 
-      {activeTab === "grid" && (
-        <div className="card">
-          <div className="search-row">
-            <input
-              type="text"
-              placeholder="Search by Broker Code Name"
-              value={searchName}
-              onChange={(e) => setSearchName(e.target.value)}
-              className="search-input"
-            />
-            <input
-              type="text"
-              placeholder="Code"
-              value={searchcode}
-              onChange={(e) => setSearchCode(e.target.value)}
-              className="search-input"
-            />
-            <input
-              type="text"
-              placeholder="City"
-              value={searchcity}
-              onChange={(e) => setSearchCity(e.target.value)}
-              className="search-input"
-            />
+           <button className="btn primary" onClick={() => setCurrentPage(1)}>
+             Search
+           </button>
 
-            
-
-            <button className="btn primary" onClick={searchForm}>
-              Search
-            </button>
-
-            <button
-              className="btn secondary"
-              onClick={() => {
-                setSearchName("");
+           <button
+             className="btn secondary"
+             onClick={() => {
+               setSearchName("");
+               setSearchCode("");
+               setSearchCity("");
                setCurrentPage(1);
-                loadBrokercodes(); // reload original list
-              }}
-            >
-              Clear
-            </button>
-          </div>
-          <div className="vendor-table-wrapper">
-            <table className="vendor-table">
-              <thead>
-                <tr>
-                  <th>ID</th>
-                  <th>Name</th>
-                  <th>Broker Code</th>
-                    <th>Clearing No</th>
-                  <th>Action</th>
-                </tr>
-              </thead>
+             }}
+           >
+             Clear
+           </button>
+         </div>
+         <div className="vendor-table-wrapper">
+           <table className="vendor-table">
+             <thead>
+               <tr>
+                 <th>ID</th>
+                 <th>Name</th>
+                 <th>Broker Code</th>
+                 <th>Clearing No</th>
+                 <th>Action</th>
+               </tr>
+             </thead>
 
-              <tbody>
-                {currentItems.map((b) => (
-                  <tr key={b.id}>
-                    <td>{b.id}</td>
-                    <td>{b.name}</td>
-                    <td>{b.code}</td>
-                    <td>{b.clearingno}</td>
-                    <td>
-                      <div className="action-buttons">
-                        <button className="btn small edit" onClick={() => editRow(b)}>
-                          Edit
-                        </button>
-                        <button className="btn small danger" onClick={() => deleteBrokercode(b.id)}> Delete </button>
-                      </div>
-                    </td>
-                  </tr>
-                ))}
-              </tbody>
-
-            </table>
-          </div>
-          <div className="pagination">
-            <button className="btn small" onClick={() => setCurrentPage((p) => Math.max(p - 1, 1))} disabled={currentPage === 1} > Previous </button>
-            <span> Page {currentPage} of {totalPages} </span>
-            <button className="btn small" onClick={() => setCurrentPage((p) => Math.min(p + 1, totalPages))} disabled={currentPage === totalPages} > Next
-            </button>
-          </div>
-        </div>
-      )}
-
-    </div>
-  );
+             <tbody>
+               {currentItems.map((b) => (
+                 <tr key={b.id}>
+                   <td>{b.id}</td>
+                   <td>{b.name}</td>
+                   <td>{b.code}</td>
+                   <td>{b.clearingno}</td>
+                   <td>
+                     <div className="action-buttons">
+                       <button
+                         className="btn small edit"
+                         onClick={() => editRow(b)}
+                       >
+                         Edit
+                       </button>
+                       <button
+                         className="btn small danger"
+                         onClick={() => deleteBrokercode(b.id)}
+                       >
+                         {" "}
+                         Delete{" "}
+                       </button>
+                     </div>
+                   </td>
+                 </tr>
+               ))}
+             </tbody>
+           </table>
+         </div>
+         <div className="pagination">
+           <button
+             className="btn small"
+             onClick={() => setCurrentPage((p) => Math.max(p - 1, 1))}
+             disabled={currentPage === 1}
+           >
+             {" "}
+             Previous{" "}
+           </button>
+           <span>
+             {" "}
+             Page {currentPage} of {totalPages}{" "}
+           </span>
+           <button
+             className="btn small"
+             onClick={() => setCurrentPage((p) => Math.min(p + 1, totalPages))}
+             disabled={currentPage === totalPages}
+           >
+             {" "}
+             Next
+           </button>
+         </div>
+       </div>
+     )}
+   </div>
+ );
 }

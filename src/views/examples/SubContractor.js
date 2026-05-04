@@ -19,24 +19,39 @@ export default function SubContractor() {
 
   
 const deleteSubContractor = async (id) => {
-    if (!window.confirm("Are you sure you want to delete this subcontractor?")) {
-      return;
-    }
+  // 🔹 Confirm popup (same as OnClientClick confirm)
+  if (!window.confirm("Are you sure you want to delete?")) return;
+
+  try {
+    const res = await fetch(
+      `http://localhost:5009/api/SubContractor/delete/${id}`,
+      { method: "DELETE" }
+    );
+
+    let result;
     try {
-      const res = await fetch(`http://localhost:5009/api/SubContractor/delete/${id}`, {
-        method: "DELETE",
-      });
-        const result = await res.json();
-        if (res.ok) {
-          alert(result.message || "Deleted successfully");
-          loadSubContractors();
-        } else {
-          alert(result || "Delete failed");
-        }
+      result = await res.json(); // if API returns JSON
     } catch {
-      alert("Server error");
+      result = await res.text(); // if API returns string
     }
-    };
+
+    if (res.ok) {
+      // 🔹 Same as: Search(); → reload grid
+      loadSubContractors();
+
+      alert(result.message || "Deleted successfully");
+    } else {
+      // 🔹 Same as catch message in WebForms
+      alert(
+        result.message ||
+        "Client used by other records. Cannot be deleted."
+      );
+    }
+
+  } catch (error) {
+    alert("Server error");
+  }
+};
   /* ================= LOAD ================= */
 
   useEffect(() => {
@@ -55,15 +70,13 @@ const deleteSubContractor = async (id) => {
 
   const [searchName, setSearchName] = useState("");
     
-    const searchForm = async () => {
-        try {
-            const res = await fetch(`http://localhost:5009/api/SubContractor/Get?name=${encodeURIComponent(searchName)}`);
-            const data = await res.json();
-            setList(data);
-        } catch {
-            alert("Search failed");
-        }
-    };
+    // 🔎 CLIENT-SIDE SEARCH (LIKE EMPLOYEE)
+const filteredSubContractors = list.filter((s) => {
+  return (
+    (!searchName ||
+      s.name?.toLowerCase().includes(searchName.toLowerCase()))
+  );
+});
   /* ================= FORM ================= */
 
   const handleChange = (e) => {
@@ -122,7 +135,6 @@ const deleteSubContractor = async (id) => {
 
   return (
     <div className="vendor-container">
-
       <h2 className="page-title">Sub Contractor Master</h2>
 
       <div className="tab-header">
@@ -146,16 +158,69 @@ const deleteSubContractor = async (id) => {
       {activeTab === "form" && (
         <div className="card">
           <div className="form-grid">
-            <input placeholder="Name" name="name" value={form.name} onChange={handleChange} />
-            <input placeholder="Contact No" name="contactNo" value={form.contactNo} onChange={handleChange} />
-            <textarea placeholder="Address" name="address" value={form.address} onChange={handleChange} />
-            <input placeholder="PAN No" name="panNo" value={form.panNo} onChange={handleChange} />
-            <input placeholder="TIN No" name="tinNo" value={form.tinNo} onChange={handleChange} />
-            <input placeholder="Remark" name="remark" value={form.remark} onChange={handleChange} />
+            <div className="floating-field">
+              <input
+                placeholder=" "
+                name="name"
+                value={form.name}
+                onChange={handleChange}
+              />
+              <label>Name</label>
+            </div>
+            <div className="floating-field">
+              <input
+                placeholder=" "
+                name="contactNo"
+                value={form.contactNo}
+                onChange={handleChange}
+              />
+              <label>Contact No</label>
+            </div>
+            <div className="floating-field">
+              <textarea
+                placeholder=" "
+                name="address"
+                value={form.address}
+                onChange={handleChange}
+              />
+              <label>Address</label>
+            </div>
+            <div className="floating-field">
+              <input
+                placeholder=" "
+                name="panNo"
+                value={form.panNo}
+                onChange={handleChange}
+              />
+              <label>PAN No</label>
+            </div>
+            <div className="floating-field">
+              <input
+                placeholder=" "
+                name="tinNo"
+                value={form.tinNo}
+                onChange={handleChange}
+              />
+              <label>TIN No</label>
+            </div>
+            <div className="floating-field">
+              <input
+                placeholder=" "
+                name="remark"
+                value={form.remark}
+                onChange={handleChange}
+              />
+              <label>Remark</label>
+            </div>
+           
           </div>
 
           <div className="btn-row">
-            <button className="btn primary" onClick={handleSave} disabled={isSaving}>
+            <button
+              className="btn primary"
+              onClick={handleSave}
+              disabled={isSaving}
+            >
               {form.id === 0 ? "Save" : "Update"}
             </button>
 
@@ -165,7 +230,6 @@ const deleteSubContractor = async (id) => {
           </div>
         </div>
       )}
-
 
       {/* ================= GRID ================= */}
 
@@ -180,9 +244,7 @@ const deleteSubContractor = async (id) => {
               className="search-input"
             />
 
-            
-
-            <button className="btn primary" onClick={searchForm}>
+            <button className="btn primary" onClick={() => {}}>
               Search
             </button>
 
@@ -190,7 +252,7 @@ const deleteSubContractor = async (id) => {
               className="btn secondary"
               onClick={() => {
                 setSearchName("");
-               
+
                 loadSubContractors(); // reload original list
               }}
             >
@@ -210,7 +272,7 @@ const deleteSubContractor = async (id) => {
               </thead>
 
               <tbody>
-                {list.map((s) => (
+                {filteredSubContractors.map((s) => (
                   <tr key={s.id}>
                     <td>{s.id}</td>
                     <td>{s.name}</td>
@@ -218,21 +280,28 @@ const deleteSubContractor = async (id) => {
                     <td>{s.panNo}</td>
                     <td>
                       <div className="action-buttons">
-                        <button className="btn small edit" onClick={() => editRow(s)}>
+                        <button
+                          className="btn small edit"
+                          onClick={() => editRow(s)}
+                        >
                           Edit
                         </button>
-                        <button className="btn small danger" onClick={() => deleteSubContractor(s.id)}> Delete </button>
+                        <button
+                          className="btn small danger"
+                          onClick={() => deleteSubContractor(s.id)}
+                        >
+                          {" "}
+                          Delete{" "}
+                        </button>
                       </div>
                     </td>
                   </tr>
                 ))}
               </tbody>
-
             </table>
           </div>
         </div>
       )}
-
     </div>
   );
 }

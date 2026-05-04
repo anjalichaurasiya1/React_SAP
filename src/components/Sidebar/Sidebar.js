@@ -57,9 +57,18 @@ var ps;
 const Sidebar = (props) => {
   const [collapseOpen, setCollapseOpen] = useState(false);
 const [partyOpen, setPartyOpen] = useState(false);
+const [financeOpen, setFinanceOpen] = useState(false);
+const [unitOpen, setUnitOpen] = useState(false);
 const toggleParty = () => {
   setPartyOpen(!partyOpen);
 };
+const toggleFinance = () => {
+  setFinanceOpen(!financeOpen);
+};
+const toggleUnit = () => {
+  setUnitOpen(!unitOpen);
+};
+
 
   // verifies if routeName is the one active (in browser input)
   const activeRoute = (routeName) => {
@@ -239,10 +248,10 @@ const toggleParty = () => {
           {/* Navigation */}
 <Nav navbar>
 
-  {/* Dashboard (existing routes) */}
+  {/* Dynamic Routes */}
   {createLinks(routes)}
 
-  {/* Party Menu */}
+  {/* ================= PARTY MENU ================= */}
   <NavItem>
     <NavLink href="#pablo" onClick={(e) => {
       e.preventDefault();
@@ -278,6 +287,75 @@ const toggleParty = () => {
             ➤ Broker Code
           </NavLink>
         </NavItem>
+
+      </Nav>
+    </Collapse>
+  </NavItem>
+
+  {/* ================= FINANCE MENU ================= */}
+  <NavItem>
+    <NavLink href="#pablo" onClick={(e) => {
+      e.preventDefault();
+      setFinanceOpen(!financeOpen);
+    }}>
+      <i className="ni ni-money-coins text-green" />
+      Finance
+    </NavLink>
+
+    <Collapse isOpen={financeOpen}>
+      <Nav className="nav-sm flex-column ml-3">
+
+        <NavItem>
+          <NavLink to="/admin/employee" tag={NavLinkRRD}>
+            ➤ Employee Details
+          </NavLink>
+        </NavItem>
+        <NavItem>
+          <NavLink to="/admin/gstinvoice" tag={NavLinkRRD}>
+            ➤ GST Invoice
+          </NavLink>
+        </NavItem>
+
+      </Nav>
+    </Collapse>
+  </NavItem>
+
+  {/* ================= UNIT MENU ================= */}
+  <NavItem>
+    <NavLink href="#pablo" onClick={(e) => {
+      e.preventDefault();
+      setUnitOpen(!unitOpen);
+    }}>
+      <i className="ni ni-box-2 text-blue" />
+      Unit
+    </NavLink>
+
+    <Collapse isOpen={unitOpen}>
+      <Nav className="nav-sm flex-column ml-3">
+
+        <NavItem>
+          <NavLink to="/admin/unit-master" tag={NavLinkRRD}>
+            ➤ Unit Master
+          </NavLink>
+        </NavItem>
+
+        <NavItem>
+          <NavLink to="/admin/unitserial-master" tag={NavLinkRRD}>
+            ➤ Unit Serial
+          </NavLink>
+        </NavItem>
+
+        {/* <NavItem>
+          <NavLink to="/admin/generic-master" tag={NavLinkRRD}>
+            ➤ Generic Master
+          </NavLink>
+        </NavItem>
+
+        <NavItem>
+          <NavLink to="/admin/gatepass-master" tag={NavLinkRRD}>
+            ➤ GatePass Master
+          </NavLink>
+        </NavItem> */}
 
       </Nav>
     </Collapse>

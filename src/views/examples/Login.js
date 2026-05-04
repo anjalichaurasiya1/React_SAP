@@ -1,6 +1,6 @@
 import React, { useState } from "react";
-
-import { useNavigate } from "react-router-dom";
+import "../examples/login.css";  
+import { useHistory  } from "react-router-dom";
 import {
   Button,
   Card,
@@ -17,7 +17,7 @@ import {
 } from "reactstrap";
 
 const Login = () => {
-  const navigate = useNavigate();
+  const history = useHistory();
 
   // state
   const [username, setUsername] = useState("");
@@ -45,15 +45,18 @@ const Login = () => {
 
       const data = await res.json();
 
-      if (res.ok) {
-        // STORE TOKEN + USER INFO
-        localStorage.setItem("token", data.token);
-        localStorage.setItem("userId", data.userId);
-        localStorage.setItem("username", data.username);
-        localStorage.setItem("level", data.level);
+      if (res.status === 200 && data.token) {
+          // STORE TOKEN + USER INFO
+          localStorage.setItem("token", data.token);
+          localStorage.setItem("userId", data.userId);
+          localStorage.setItem("username", data.username);
+          localStorage.setItem("level", data.level);
+          localStorage.setItem("department", data.level); 
 
-        // Redirect
-        navigate("/admin/index");
+// ⭐ IMPORTANT: small delay
+setTimeout(() => {
+  history.push("/admin/index");
+}, 100);
       } else {
         alert(data.message || "Invalid login");
       }
@@ -66,13 +69,13 @@ const Login = () => {
   };
 
   return (
-    <Col lg="5" md="7">
-      <Card className="bg-secondary shadow border-0">
-        <CardHeader className="bg-transparent pb-5 text-center">
+    <Col lg="5" md="7" sm="9" xs="11">
+    <Card className="bg-secondary shadow border-0 login-card">
+      <CardHeader className="bg-transparent pb-5 text-center">
           <small>Sign in</small>
         </CardHeader>
 
-        <CardBody className="px-lg-5 py-lg-5">
+         <CardBody className="px-lg-5 py-lg-5">
           <Form onSubmit={handleLogin}>
 
             {/* Username */}
@@ -83,13 +86,14 @@ const Login = () => {
                     <i className="ni ni-single-02" />
                   </InputGroupText>
                 </InputGroupAddon>
-                <Input
-                  placeholder="Username"
-                  type="text"
-                  value={username}
-                  onChange={(e) => setUsername(e.target.value)}
-                  required
-                />
+               <Input
+  placeholder="Username"
+  type="text"
+  autoComplete="username"
+  value={username}
+  onChange={(e) => setUsername(e.target.value)}
+  required
+/>
               </InputGroup>
             </FormGroup>
 
@@ -101,13 +105,14 @@ const Login = () => {
                     <i className="ni ni-lock-circle-open" />
                   </InputGroupText>
                 </InputGroupAddon>
-                <Input
-                  placeholder="Password"
-                  type="password"
-                  value={password}
-                  onChange={(e) => setPassword(e.target.value)}
-                  required
-                />
+               <Input
+  placeholder="Password"
+  type="password"
+  autoComplete="current-password"
+  value={password}
+  onChange={(e) => setPassword(e.target.value)}
+  required
+/>
               </InputGroup>
             </FormGroup>
 
@@ -145,7 +150,7 @@ const Login = () => {
 
             {/* Submit */}
             <div className="text-center">
-              <Button color="primary" type="submit" disabled={loading}>
+              <Button color="primary" type="submit" disabled={loading} className="login-btn">
                 {loading ? "Signing in..." : "Sign in"}
               </Button>
             </div>
@@ -162,6 +167,7 @@ const Login = () => {
         </Col>
       </Row>
     </Col>
+ 
   );
 };
 
